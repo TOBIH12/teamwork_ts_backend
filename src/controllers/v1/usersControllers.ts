@@ -412,6 +412,60 @@ export default class UserControllers {
     }
   }
 
+  // GET Me
+  async getMe(req: Request, res: Response): Promise<Response> {
+    try {
+      const me = req.user?.user_id
+
+      const userResponse = await pool.query(fetchUserByIdQuery, [me]);
+
+      if (
+        !userResponse ||
+        !userResponse.rows ||
+        userResponse.rows.length === 0
+      ) {
+        return res.status(404).json({
+          status: 'error',
+          error: 'User not found',
+        });
+      }
+
+      const {
+        user_id,
+        first_name,
+        last_name,
+        email,
+        gender,
+        job_role,
+        department,
+        address,
+        created_on,
+      } = userResponse.rows[0];
+
+      return res.status(200).json({
+        status: 'success',
+        data: {
+          message: 'User fetched successfully',
+          userId: user_id,
+          firstName: first_name,
+          lastName: last_name,
+          email,
+          gender,
+          jobRole: job_role,
+          department,
+          address,
+          createdOn: created_on,
+        },
+      });
+      
+    } catch (error: unknown) {
+      return res.status(500).json({
+        status: 'error',
+        error: (error as string) || 'Server Error',
+      });
+    }
+  }
+
   // Edit User details
   async editUserDetails(req: Request, res: Response): Promise<Response> {
     try {
