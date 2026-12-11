@@ -41,6 +41,7 @@ router.patch(
 );
 router.get('/getUsers/:page', authMiddleware, userControllers.getUsers);
 router.get('/getUserById/:userId', authMiddleware, userControllers.getUserById);
+router.get('/getMe', authMiddleware, userControllers.getMe);
 router.patch(
   '/editUserDetails',
   validationMiddleware(editUserSchemaDTO),
