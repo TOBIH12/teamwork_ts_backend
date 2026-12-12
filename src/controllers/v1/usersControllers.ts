@@ -416,7 +416,7 @@ export default class UserControllers {
   // GET Me
   async getMe(req: Request, res: Response): Promise<Response> {
     try {
-      const me = req.user?.user_id
+      const me = req.user?.user_id;
 
       const userResponse = await pool.query(fetchUserByIdQuery, [me]);
 
