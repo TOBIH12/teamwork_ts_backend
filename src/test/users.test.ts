@@ -120,7 +120,6 @@ describe('Sign In User Endpoint', () => {
     expect(res.body.data).to.have.property('token');
     expect(res.body.data).to.have.property('userId');
     expect(res.body.data).to.have.property('jobRole', 'employee');
-    expect(res.body.data).to.have.property('userImg');
   });
 
   // Check for incorrect email or password
@@ -434,6 +433,67 @@ describe('Get User By Id Endpoint', () => {
     expect(res.body).to.be.an('object');
     expect(res.body).to.have.property('status', 'error');
     expect(res.body).to.have.property('error', 'User not found');
+  });
+
+  after(async () => {
+    await pool.query('TRUNCATE TABLE users RESTART IDENTITY CASCADE');
+  });
+});
+
+describe('Get Me Endpoint', () => {
+  let token = '';
+  let userId = '';
+
+  before(async () => {
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash('password123', salt);
+
+    await pool.query(
+      'INSERT into "users" (first_name, last_name, email, password, gender, job_role, department, address) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *',
+      [
+        'Dave',
+        'Ogunleye',
+        'dave@gmail.com',
+        hashedPassword,
+        'male',
+        'admin',
+        'accounting',
+        '123 Main St',
+      ]
+    );
+
+    const res = await request(app).post('/api/v1/users/signin').send({
+      email: 'dave@gmail.com',
+      password: 'password123',
+    });
+    token = res.body.data.token || res.body.token;
+    userId = res.body.data.userId || res.body.userId;
+  });
+
+  it('should get the authenticated user successfully', async () => {
+    const res = await request(app)
+      .get(`/api/v1/users/getMe`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an('object');
+    expect(res.body).to.have.property('status', 'success');
+    expect(res.body.data).to.have.property(
+      'message',
+      'User fetched successfully'
+    );
+    expect(res.body.data).to.have.property('email', 'dave@gmail.com');
+    expect(res.body.data).to.have.property('userImg');
+  });
+
+  it('should return error 401 for unauthorized access', async () => {
+    const res = await request(app).get(`/api/v1/users/getMe`);
+    expect(res.status).to.equal(401);
+    expect(res.body).to.be.an('object');
+    expect(res.body).to.have.property('status', 'error');
+    expect(res.body).to.have.property(
+      'error',
+      `Authorization token is missing`
+    );
   });
 
   after(async () => {

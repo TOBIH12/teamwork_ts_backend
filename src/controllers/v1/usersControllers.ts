@@ -131,7 +131,7 @@ export default class UserControllers {
         });
       }
 
-      const { user_id, first_name, last_name, job_role, user_img } = user;
+      const { user_id, first_name, last_name, job_role } = user;
 
       const token = jwt.sign(
         {
@@ -154,7 +154,6 @@ export default class UserControllers {
           lastName: last_name,
           email: userEmail,
           jobRole: job_role,
-          userImg: user_img,
         },
       });
     } catch (error: unknown) {
@@ -383,6 +382,7 @@ export default class UserControllers {
         last_name,
         email,
         gender,
+        user_img,
         job_role,
         department,
         address,
@@ -398,6 +398,7 @@ export default class UserControllers {
           lastName: last_name,
           email,
           gender,
+          userImg: user_img,
           jobRole: job_role,
           department,
           address,
@@ -415,7 +416,7 @@ export default class UserControllers {
   // GET Me
   async getMe(req: Request, res: Response): Promise<Response> {
     try {
-      const me = req.user?.user_id
+      const me = req.user?.user_id;
 
       const userResponse = await pool.query(fetchUserByIdQuery, [me]);
 
@@ -436,6 +437,7 @@ export default class UserControllers {
         last_name,
         email,
         gender,
+        user_img,
         job_role,
         department,
         address,
@@ -451,6 +453,7 @@ export default class UserControllers {
           lastName: last_name,
           email,
           gender,
+          userImg: user_img,
           jobRole: job_role,
           department,
           address,
